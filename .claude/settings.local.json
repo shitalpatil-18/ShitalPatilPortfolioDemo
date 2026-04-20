@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx @angular/cli generate service services/chat --skip-tests)",
+      "Bash(npx @angular/cli generate service services/session --skip-tests)",
+      "Bash(npx ng *)",
+      "Bash(grep -E '\\\\.\\(md|yaml|yml|json\\)$')"
+    ]
+  }
+}

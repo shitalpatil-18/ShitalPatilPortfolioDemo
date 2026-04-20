@@ -1,0 +1,50 @@
+meta {
+  name: E2E Chat - Nutrition Intent
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{spring_url}}/api/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "sessionId": "{{session_id}}-nutrition",
+    "message": "How many calories and how much protein is in a chickpea curry?",
+    "preferences": ["vegan"]
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Intent is nutrition", function() {
+    expect(res.body.intent).to.equal("nutrition");
+  });
+
+  test("Nutrition calories is a number", function() {
+    expect(res.body.nutrition).to.have.property("calories");
+    expect(res.body.nutrition.calories).to.be.a("number");
+    expect(res.body.nutrition.calories).to.be.greaterThan(0);
+  });
+
+  test("Nutrition has all macros", function() {
+    expect(res.body.nutrition).to.have.property("protein");
+    expect(res.body.nutrition).to.have.property("carbs");
+    expect(res.body.nutrition).to.have.property("fat");
+  });
+
+  test("Reply mentions calories", function() {
+    // NutritionAgent builds a reply like "320 kcal, 18g protein..."
+    expect(res.body.reply.toLowerCase()).to.include("kcal");
+  });
+}

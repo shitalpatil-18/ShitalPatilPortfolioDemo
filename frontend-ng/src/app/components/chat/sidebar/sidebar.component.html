@@ -1,0 +1,31 @@
+<div class="sidebar-header">
+  <h1 class="logo">🥗 RecipeAI</h1>
+  <p class="tagline">Vegan &amp; Vegetarian Smart Assistant</p>
+</div>
+
+<div class="sidebar-section">
+  <h3>Quick Prompts</h3>
+  <ul class="quick-prompts">
+    @for (item of quickPrompts; track item.label) {
+      <li>
+        <button class="prompt-btn" (click)="selectPrompt(item.prompt)">
+          {{ item.icon }} {{ item.label }}
+        </button>
+      </li>
+    }
+  </ul>
+</div>
+
+<div class="sidebar-section">
+  <h3>Dietary Preferences</h3>
+  <div class="pref-tags">
+    @for (pref of preferences; track pref.value) {
+      <label class="tag-checkbox">
+        <input type="checkbox" [(ngModel)]="pref.checked" (ngModelChange)="onPreferenceChange()" />
+        {{ pref.label }}
+      </label>
+    }
+  </div>
+</div>
+
+<button class="clear-btn" (click)="clearRequested.emit()">🗑 Clear Conversation</button>

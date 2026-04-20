@@ -1,0 +1,24 @@
+# Test-only overrides — loaded automatically for all @SpringBootTest / @WebMvcTest runs.
+# Overrides src/main/resources/application.yml so tests never need real env vars.
+
+agent:
+  service:
+    url: http://localhost:18000        # unreachable — AgentService is mocked in controller tests
+    chat-path: /chat
+    stream-path: /stream
+    internal-api-key: test-internal-api-key-for-junit
+
+cors:
+  allowed-origins:
+    - http://localhost:3000
+
+rate-limit:
+  requests-per-minute: 100            # high limit so tests never hit 429
+  burst-capacity: 100
+
+spring:
+  cloud:
+    azure:
+      keyvault:
+        secret:
+          enabled: false              # never try to reach Azure Key Vault in tests

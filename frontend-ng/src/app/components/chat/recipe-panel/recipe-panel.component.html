@@ -1,0 +1,11 @@
+<div class="recipe-panel" [class.hidden]="!recipe()">
+  <div class="panel-header">
+    <h2>Recipe Details</h2>
+    <button (click)="closed.emit()" aria-label="Close panel">✕</button>
+  </div>
+  <div class="recipe-panel-content">
+    @if (recipe()) {
+      <app-recipe-card [recipe]="recipe()!" (askNutrition)="askNutrition.emit($event)" />
+    }
+  </div>
+</div>

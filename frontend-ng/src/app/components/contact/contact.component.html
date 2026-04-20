@@ -1,0 +1,100 @@
+<div class="page-container">
+
+  <div class="page-hero">
+    <h1>Contact Me</h1>
+    <p>Interested in collaborating, have a question about the project, or just want to connect? Send a message and I'll get back to you.</p>
+  </div>
+
+  <div class="contact-wrap">
+
+    <div>
+      <div class="contact-form">
+        @if (!submitted()) {
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input id="firstName" type="text" formControlName="firstName"
+                       placeholder="Jane" autocomplete="given-name" />
+              </div>
+              <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input id="lastName" type="text" formControlName="lastName"
+                       placeholder="Doe" autocomplete="family-name" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input id="email" type="email" formControlName="email"
+                     placeholder="jane@example.com" autocomplete="email" />
+            </div>
+
+            <div class="form-group">
+              <label for="subject">Subject</label>
+              <input id="subject" type="text" formControlName="subject"
+                     placeholder="Project inquiry, collaboration, feedback…" />
+            </div>
+
+            <div class="form-group">
+              <label for="message">Message</label>
+              <textarea id="message" formControlName="message"
+                        placeholder="Tell me more…"></textarea>
+            </div>
+
+            @if (errorMsg()) {
+              <div class="form-error">{{ errorMsg() }}</div>
+            }
+
+            <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+              {{ isSubmitting() ? 'Sending…' : 'Send Message' }}
+            </button>
+          </form>
+        } @else {
+          <div class="form-success">
+            <div class="success-icon">✅</div>
+            <h3>Message received!</h3>
+            <p>Thanks for reaching out — your message has been sent and I'll get back to you soon.</p>
+            <button class="submit-btn" (click)="reset()">Send another message</button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <aside class="contact-info">
+      <div class="info-card">
+        <h3>Get in Touch</h3>
+        <div class="info-item">
+          <span class="info-icon">📧</span>
+          <a href="mailto:shitalpatil1810@gmail.com">shitalpatil1810&#64;gmail.com</a>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">💼</span>
+          <a href="https://www.linkedin.com/in/shitalpatil" target="_blank" rel="noopener noreferrer">linkedin.com/in/shitalpatil</a>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">🐙</span>
+          <a href="https://github.com/shitalpatil-18" target="_blank" rel="noopener noreferrer">github.com/shitalpatil-18</a>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>About This Project</h3>
+        <div class="info-item">
+          <span class="info-icon">🗂</span>
+          <span>Full-stack portfolio demo showcasing multi-agent AI, Spring Boot, and modern Angular frontend patterns.</span>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">🔗</span>
+          <a routerLink="/architecture">View architecture →</a>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <p>&copy; 2026 Shital Patil. All rights reserved.</p>
+</footer>

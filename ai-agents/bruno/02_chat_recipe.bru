@@ -1,0 +1,66 @@
+meta {
+  name: Chat - Recipe Intent
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-Internal-Api-Key: {{api_key}}
+}
+
+body:json {
+  {
+    "session_id": "{{session_id}}",
+    "message": "I want a vegan recipe using spinach and chickpeas",
+    "preferences": ["vegan"]
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Intent is recipe", function() {
+    expect(res.body.intent).to.equal("recipe");
+  });
+
+  test("Response text is present", function() {
+    expect(res.body.response).to.be.a("string");
+    expect(res.body.response.length).to.be.greaterThan(0);
+  });
+
+  test("Recipes array returned", function() {
+    expect(res.body.recipes).to.be.an("array");
+    expect(res.body.recipes.length).to.be.greaterThan(0);
+  });
+
+  test("Each recipe has required fields", function() {
+    res.body.recipes.forEach(function(recipe) {
+      expect(recipe).to.have.property("name");
+      expect(recipe).to.have.property("ingredients");
+      expect(recipe).to.have.property("steps");
+    });
+  });
+
+  test("Nutrition data returned", function() {
+    expect(res.body.nutrition).to.be.an("object");
+    expect(res.body.nutrition).to.have.property("calories");
+  });
+
+  test("Agent trace present", function() {
+    expect(res.body.agent_trace).to.be.an("array");
+    expect(res.body.agent_trace.length).to.be.greaterThan(0);
+  });
+
+  test("Session ID echoed", function() {
+    expect(res.body.session_id).to.equal(bru.getVar("session_id"));
+  });
+}

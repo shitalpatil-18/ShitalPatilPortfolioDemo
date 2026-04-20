@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Python-AI-Agents",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

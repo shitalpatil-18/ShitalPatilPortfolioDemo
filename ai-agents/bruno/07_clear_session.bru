@@ -1,0 +1,25 @@
+meta {
+  name: Clear Session
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{base_url}}/session/{{session_id}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-Internal-Api-Key: {{api_key}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Cleared session ID matches", function() {
+    expect(res.body.cleared).to.equal(bru.getVar("session_id"));
+  });
+}

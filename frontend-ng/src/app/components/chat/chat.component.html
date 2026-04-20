@@ -1,0 +1,104 @@
+<div class="sidebar-backdrop" [class.open]="sb.isOpen()" (click)="sb.close()"></div>
+
+<div class="chat-root">
+
+  <div class="portfolio-notice">
+    This app is a <strong>portfolio demo</strong> built to showcase full-stack AI engineering with Spring Boot, Python LangGraph agents, and Azure.
+    Explore the <a routerLink="/architecture">Architecture</a> or <a routerLink="/contact">Contact Me</a> with any questions.
+  </div>
+
+  <div class="app-container">
+
+    <app-sidebar
+      class="sidebar"
+      [class.open]="sb.isOpen()"
+      (promptSelected)="onPromptSelected($event)"
+      (preferencesChanged)="onPreferencesChanged($event)"
+      (clearRequested)="clear()"
+    />
+
+    <main class="chat-area">
+      <header class="chat-header">
+        <div class="status-indicator" [class.busy]="isLoading()"></div>
+        <span class="status-text">{{ isLoading() ? loadingLabel() : 'AI Agents Ready' }}</span>
+        <div class="agent-badges">
+          <span class="badge" title="Recipe Agent">🍳 Recipe</span>
+          <span class="badge" title="Nutrition Agent">🥦 Nutrition</span>
+          <span class="badge" title="Meal Planner Agent">📋 Planner</span>
+          <span class="badge" title="Shopping List Agent">🛒 Shopping</span>
+        </div>
+      </header>
+
+      <div class="messages-container" #msgContainer>
+        @for (msg of messages(); track $index) {
+          <div class="message" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'">
+            <div class="message-content">
+              <p>{{ msg.text }}</p>
+
+              @if (msg.response?.intent === 'recipe' && msg.response?.recipes?.length) {
+                @for (recipe of msg.response!.recipes!; track recipe.name) {
+                  <app-recipe-card [recipe]="recipe"
+                    (viewFull)="panelRecipe.set($event)"
+                    (askNutrition)="onAskNutrition($event)" />
+                }
+                @if (msg.response?.nutrition) {
+                  <app-nutrition-block [nutrition]="msg.response!.nutrition!" />
+                }
+              }
+
+              @if (msg.response?.intent === 'nutrition' && msg.response?.nutrition) {
+                <app-nutrition-block [nutrition]="msg.response!.nutrition!" />
+              }
+
+              @if (msg.response?.intent === 'meal_plan' && msg.response?.mealPlan) {
+                <app-meal-plan-grid [mealPlan]="msg.response!.mealPlan!" />
+              }
+
+              @if (msg.response?.intent === 'shopping_list' && msg.response?.shoppingList?.length) {
+                <app-shopping-list [items]="msg.response!.shoppingList!" />
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (isLoading()) {
+        <div class="thinking-indicator">
+          <div class="thinking-dots"><span></span><span></span><span></span></div>
+          <span>{{ loadingLabel() }}</span>
+        </div>
+      }
+
+      <div class="input-area">
+        <textarea
+          #msgInput
+          class="message-input"
+          [(ngModel)]="inputText"
+          placeholder="Describe your ingredients, ask for a recipe, meal plan, or nutrition info..."
+          rows="1"
+          maxlength="1000"
+          (keydown)="onKeydown($event)"
+          (input)="onInput($event)"
+        ></textarea>
+        <button class="send-btn" [disabled]="!canSend" (click)="send()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+    </main>
+
+    <app-recipe-panel
+      [recipe]="panelRecipe()"
+      (closed)="panelRecipe.set(null)"
+      (askNutrition)="onAskNutrition($event)"
+    />
+
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Shital Patil. All rights reserved.</p>
+  </footer>
+
+</div>

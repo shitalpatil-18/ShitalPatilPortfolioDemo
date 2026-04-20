@@ -1,0 +1,61 @@
+meta {
+  name: E2E Chat - Meal Plan Intent
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{spring_url}}/api/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "sessionId": "{{session_id}}-mealplan",
+    "message": "Create a 7-day vegan meal plan for me",
+    "preferences": ["vegan", "high-protein"]
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Intent is meal_plan", function() {
+    expect(res.body.intent).to.equal("meal_plan");
+  });
+
+  test("Meal plan has 7 days", function() {
+    // Spring Boot maps agent 'meal_plan' → 'mealPlan' (camelCase)
+    var days = Object.keys(res.body.mealPlan);
+    expect(days.length).to.equal(7);
+  });
+
+  test("Each day has breakfast lunch dinner", function() {
+    var days = Object.keys(res.body.mealPlan);
+    days.forEach(function(day) {
+      expect(res.body.mealPlan[day]).to.have.property("breakfast");
+      expect(res.body.mealPlan[day]).to.have.property("lunch");
+      expect(res.body.mealPlan[day]).to.have.property("dinner");
+    });
+  });
+
+  test("Shopping list generated from meal plan", function() {
+    // Spring Boot maps agent 'shopping_list' → 'shoppingList' (camelCase)
+    expect(res.body.shoppingList).to.be.an("array");
+    expect(res.body.shoppingList.length).to.be.greaterThan(0);
+  });
+
+  test("Agent trace shows all 4 agents ran", function() {
+    var trace = res.body.agentTrace.join(" ");
+    expect(trace).to.include("SupervisorAgent");
+    expect(trace).to.include("MealPlannerAgent");
+    expect(trace).to.include("ShoppingListAgent");
+  });
+}

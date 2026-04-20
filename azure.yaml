@@ -1,0 +1,57 @@
+name: smart-recipe-assistant
+metadata:
+  template: smart-recipe-assistant@0.0.1
+
+# Azure Developer CLI (azd) configuration.
+# Provision:  azd provision
+# Deploy:     azd deploy
+# Both:       azd up
+
+infra:
+  provider: bicep
+  path: infra
+  module: main
+
+services:
+  frontend:
+    project: ./frontend-ng
+    host: staticwebapp
+    # Security headers and routing rules are in frontend-ng/staticwebapp.config.json
+    dist: dist/frontend-ng/browser
+    hooks:
+      predeploy:
+        shell: sh
+        run: |
+          npm ci --prefer-offline
+          npx ng build --configuration production
+
+  backend:
+    project: ./backend
+    host: appservice
+    language: java
+    hooks:
+      preprovision:
+        shell: sh
+        run: echo "Provisioning Azure resources for recipe-assistant..."
+      postprovision:
+        shell: sh
+        run: |
+          if [ -n "$AZURE_WEBAPP_NAME" ] && [ -n "$AZURE_RESOURCE_GROUP" ]; then
+            SETTINGS=""
+            [ -n "$FRONTEND_URL" ]  && SETTINGS="$SETTINGS FRONTEND_ORIGIN=$FRONTEND_URL"
+            [ -n "$AGENT_FQDN" ]    && SETTINGS="$SETTINGS AGENT_SERVICE_URL=https://$AGENT_FQDN"
+            if [ -n "$SETTINGS" ]; then
+              az webapp config appsettings set \
+                --name "$AZURE_WEBAPP_NAME" \
+                --resource-group "$AZURE_RESOURCE_GROUP" \
+                --settings $SETTINGS --output none
+            fi
+          fi
+
+  ai-agents:
+    project: ./ai-agents
+    host: containerapp
+    language: python
+    docker:
+      path: Dockerfile
+      context: .

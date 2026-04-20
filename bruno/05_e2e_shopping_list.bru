@@ -1,0 +1,52 @@
+meta {
+  name: E2E Chat - Shopping List Intent
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{spring_url}}/api/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "sessionId": "{{session_id}}-shopping",
+    "message": "Generate a vegan shopping list for this week",
+    "preferences": ["vegan"]
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Intent is shopping_list", function() {
+    expect(res.body.intent).to.equal("shopping_list");
+  });
+
+  test("Shopping list has items", function() {
+    expect(res.body.shoppingList).to.be.an("array");
+    expect(res.body.shoppingList.length).to.be.greaterThan(0);
+  });
+
+  test("Items are strings", function() {
+    res.body.shoppingList.forEach(function(item) {
+      expect(item).to.be.a("string");
+    });
+  });
+
+  test("Items are categorised (category: item format)", function() {
+    var categories = ["Produce", "Grains", "Legumes", "Pantry", "Spices", "Dairy-alternatives"];
+    var hasCategoryPrefix = res.body.shoppingList.some(function(item) {
+      return categories.some(function(cat) { return item.startsWith(cat + ":"); });
+    });
+    expect(hasCategoryPrefix).to.be.true;
+  });
+}

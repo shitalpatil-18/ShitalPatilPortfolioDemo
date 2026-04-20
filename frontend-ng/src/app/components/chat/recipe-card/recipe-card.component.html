@@ -1,0 +1,29 @@
+<div class="recipe-card">
+  <h4>{{ recipe().name }}</h4>
+  <div class="recipe-meta">
+    <span>⏱ {{ recipe().totalTime || recipe().cookTime || '?' }} min</span>
+    <span>🍽 {{ recipe().servings ?? '?' }} servings</span>
+    @if (recipe().calories) {
+      <span>🔥 {{ recipe().calories }} kcal</span>
+    }
+  </div>
+
+  <strong>Ingredients:</strong>
+  <ul>
+    @for (item of recipe().ingredients; track $index) {
+      <li>{{ item }}</li>
+    }
+  </ul>
+
+  <strong style="margin-top:10px;display:block">Steps:</strong>
+  <ol>
+    @for (step of recipe().steps; track $index) {
+      <li>{{ step }}</li>
+    }
+  </ol>
+
+  <div class="recipe-card-actions">
+    <button class="btn-outline" (click)="viewFull.emit(recipe())">📖 Full Recipe</button>
+    <button class="btn-outline" (click)="askNutrition.emit(recipe().name)">🥦 Nutrition</button>
+  </div>
+</div>

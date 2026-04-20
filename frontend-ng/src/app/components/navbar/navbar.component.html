@@ -1,0 +1,13 @@
+<nav class="navbar">
+  <a routerLink="/" class="navbar-brand">Shital Patil <span>Web Portfolio Demo</span></a>
+  <ul class="navbar-links">
+    <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Recipe Assistant</a></li>
+    <li><a routerLink="/architecture" routerLinkActive="active">Architecture</a></li>
+    <li><a routerLink="/contact" routerLinkActive="active">Contact Me</a></li>
+  </ul>
+  @if (isChatPage) {
+    <button class="sidebar-toggle" (click)="sidebar.toggle()"
+            aria-label="Toggle sidebar"
+            [attr.aria-expanded]="sidebar.isOpen()">☰</button>
+  }
+</nav>

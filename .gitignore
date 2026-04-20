@@ -1,0 +1,48 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / Angular
+node_modules/
+frontend-ng/dist/
+.angular/
+npm-debug.log*
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Azure
+.azure/
+
+# Bruno API client — environments may contain API keys
+bruno-collection/environments/
+bruno/environments/

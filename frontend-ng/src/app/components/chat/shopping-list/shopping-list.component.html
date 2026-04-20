@@ -1,0 +1,8 @@
+<ul class="shopping-list">
+  @for (item of items(); track $index) {
+    <li>
+      <input type="checkbox" [(ngModel)]="checked[$index]" [attr.accent-color]="'var(--primary)'" />
+      {{ item }}
+    </li>
+  }
+</ul>

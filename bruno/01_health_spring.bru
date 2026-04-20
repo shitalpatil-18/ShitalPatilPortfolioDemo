@@ -1,0 +1,39 @@
+meta {
+  name: Spring Boot Health
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{spring_url}}/api/health
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  spring_url: http://localhost:8080
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Service is UP", function() {
+    expect(res.body.status).to.equal("UP");
+  });
+  
+  test("Service name is recipe-assistant", function() {
+    expect(res.body.service).to.equal("recipe-assistant");
+  });
+  
+  test("No auth required on health endpoint", function() {
+    expect(res.status).to.not.equal(401);
+    expect(res.status).to.not.equal(403);
+  });
+  
+  test("Security headers present", function() {
+    expect(res.headers["x-content-type-options"]).to.equal("nosniff");
+    expect(res.headers["x-frame-options"]).to.equal("DENY");
+  });
+}

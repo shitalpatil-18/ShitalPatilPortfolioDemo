@@ -1,0 +1,138 @@
+<div class="page-container">
+
+  <div class="page-hero">
+    <h1>System Architecture</h1>
+    <p>A full-stack conversational AI app demonstrating multi-agent LLM orchestration, Spring Boot microservices, and a responsive Angular frontend — built as a portfolio piece.</p>
+  </div>
+
+  <!-- Request Flow -->
+  <div class="section">
+    <h2>Request Flow</h2>
+    <div class="arch-flow">
+      <div class="arch-box highlight">
+        <div class="arch-label">Browser</div>
+        <div class="arch-sub">Angular · TypeScript<br/>Port 4200</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight">
+        <div class="arch-label">Spring Boot</div>
+        <div class="arch-sub">REST API · Session Mgmt<br/>Port 8080</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight">
+        <div class="arch-label">Python FastAPI</div>
+        <div class="arch-sub">LangChain · LangGraph<br/>Port 8000</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box">
+        <div class="arch-label">Claude API</div>
+        <div class="arch-sub">Anthropic<br/>claude-sonnet-4-6</div>
+      </div>
+    </div>
+    <p style="font-size:0.85rem; color:var(--text-muted); text-align:center;">
+      The Python agent service is on an internal network — only the Spring Boot backend can reach it directly.
+    </p>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="section">
+    <h2>Tech Stack</h2>
+    <div class="table-wrap">
+      <table class="tech-table">
+        <thead>
+          <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Frontend</td>
+            <td>Angular 19, TypeScript, SCSS</td>
+            <td>Responsive chat UI, recipe cards, meal plan view, shopping list</td>
+          </tr>
+          <tr>
+            <td>Backend</td>
+            <td>Java 21, Spring Boot 3.x, Maven, Spring WebFlux</td>
+            <td>REST API gateway, session management, CORS, rate limiting, SSE streaming</td>
+          </tr>
+          <tr>
+            <td>AI Agents</td>
+            <td>Python 3.11, FastAPI, LangChain, LangGraph</td>
+            <td>Multi-agent orchestration, intent routing, specialized tool use</td>
+          </tr>
+          <tr>
+            <td>LLM</td>
+            <td>Anthropic Claude (claude-sonnet-4-6)</td>
+            <td>Natural language understanding, recipe generation, nutrition analysis</td>
+          </tr>
+          <tr>
+            <td>Deployment</td>
+            <td>Azure Static Web Apps, Azure Container Apps</td>
+            <td>Frontend CDN hosting, containerised backend and agent services</td>
+          </tr>
+          <tr>
+            <td>CI/CD</td>
+            <td>GitHub Actions, Docker, Azure Developer CLI</td>
+            <td>Automated builds, container image push, cloud provisioning</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AI Agent System -->
+  <div class="section">
+    <h2>AI Agent System</h2>
+    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:20px; line-height:1.7;">
+      The Python service uses <strong>LangGraph StateGraph</strong> to orchestrate five specialised agents.
+      Each agent reads from and writes to a shared <code style="background:var(--primary-pale);padding:1px 5px;border-radius:4px;font-size:0.82rem;">RecipeState</code> TypedDict —
+      no direct agent-to-agent calls. The graph topology defines the communication contract.
+    </p>
+    <div class="agent-grid">
+      <div class="agent-card"><div class="agent-icon">🧭</div><h4>Supervisor Agent</h4><p>Classifies user intent and routes the request to the appropriate downstream agents.</p></div>
+      <div class="agent-card"><div class="agent-icon">🍳</div><h4>Recipe Agent</h4><p>Generates recipes from provided ingredients and dietary preferences.</p></div>
+      <div class="agent-card"><div class="agent-icon">🥦</div><h4>Nutrition Agent</h4><p>Calculates per-serving nutritional breakdown for recipes or food items.</p></div>
+      <div class="agent-card"><div class="agent-icon">📋</div><h4>Meal Planner Agent</h4><p>Builds a structured weekly meal plan tailored to the user's goals.</p></div>
+      <div class="agent-card"><div class="agent-icon">🛒</div><h4>Shopping List Agent</h4><p>Consolidates ingredients across a meal plan into a deduplicated shopping list.</p></div>
+    </div>
+  </div>
+
+  <!-- LangGraph Routing -->
+  <div class="section">
+    <h2>LangGraph Routing</h2>
+    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:16px; line-height:1.7;">
+      The SupervisorAgent sets the <code style="background:var(--primary-pale);padding:1px 5px;border-radius:4px;font-size:0.82rem;">intent</code> field in state.
+      LangGraph's conditional edges route to the correct sub-graph based on that value.
+    </p>
+    <div class="table-wrap">
+      <table class="tech-table">
+        <thead><tr><th>Intent</th><th>Agent Path</th></tr></thead>
+        <tbody>
+          <tr><td>recipe</td><td>Supervisor → Recipe Agent → Nutrition Agent</td></tr>
+          <tr><td>meal_plan</td><td>Supervisor → Meal Planner Agent → Shopping List Agent</td></tr>
+          <tr><td>nutrition</td><td>Supervisor → Nutrition Agent</td></tr>
+          <tr><td>shopping_list</td><td>Supervisor → Shopping List Agent</td></tr>
+          <tr><td>general</td><td>Supervisor → Recipe Agent</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Security -->
+  <div class="section">
+    <h2>Security Highlights</h2>
+    <div class="badge-row">
+      <span class="sec-badge">Internal API Key (X-Internal-Api-Key)</span>
+      <span class="sec-badge">CORS restricted to known origins</span>
+      <span class="sec-badge">Rate limiting (Spring Boot filter)</span>
+      <span class="sec-badge">Content Security Policy</span>
+      <span class="sec-badge">Input sanitization (frontend)</span>
+      <span class="sec-badge">Internal Docker network isolation</span>
+      <span class="sec-badge">No secrets in source control</span>
+      <span class="sec-badge">Azure Key Vault (production)</span>
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <p>&copy; 2026 Shital Patil. All rights reserved.</p>
+</footer>

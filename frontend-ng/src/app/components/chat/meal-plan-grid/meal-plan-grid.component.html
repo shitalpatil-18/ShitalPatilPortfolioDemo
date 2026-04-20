@@ -1,0 +1,8 @@
+<div class="meal-plan-grid">
+  @for (day of days; track day) {
+    <div class="meal-day">
+      <div class="day">{{ day }}</div>
+      <div>{{ mealFor(day) }}</div>
+    </div>
+  }
+</div>

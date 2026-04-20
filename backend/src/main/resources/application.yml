@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: recipe-assistant
+
+  # Disable default Spring Security basic-auth password logging
+  security:
+    user:
+      name: unused
+
+  # Azure Key Vault — active only when AZURE_KEY_VAULT_URI env var is set.
+  # Locally, spring.cloud.azure.keyvault.secret.enabled=false; secrets come from .env / env vars.
+  cloud:
+    azure:
+      keyvault:
+        secret:
+          enabled: ${AZURE_KEY_VAULT_ENABLED:false}
+          endpoint: ${AZURE_KEY_VAULT_URI:}
+          # Managed Identity is used automatically in Azure; locally falls through to env vars
+          credential:
+            managed-identity-enabled: true
+
+server:
+  port: 8080
+  # Enforce secure headers at servlet level (Azure terminates TLS, so no redirect needed here)
+  servlet:
+    session:
+      cookie:
+        secure: true
+        http-only: true
+        same-site: strict
+
+# Python AI agent service — URL and internal API key
+agent:
+  service:
+    url: ${AGENT_SERVICE_URL:http://localhost:8000}
+    timeout-seconds: 60
+    stream-path: /stream
+    chat-path: /chat
+    # Internal service-to-service API key — loaded from Key Vault in Azure, env var locally
+    internal-api-key: ${AGENT_INTERNAL_API_KEY:47d3a9d9bff5ada68d2c383ec65c183106e8c5950de42b87bdb1323e11dbb547}
+
+# Rate limiting defaults (requests per minute per client IP)
+rate-limit:
+  requests-per-minute: 20
+  burst-capacity: 5
+
+# CORS — allow Static Web App origin only; overridden per-env
+cors:
+  allowed-origins:
+    - ${FRONTEND_ORIGIN:http://localhost:3000}
+    - ${FRONTEND_ORIGIN_ALT:http://127.0.0.1:5500}
+
+# Actuator — expose only health endpoint publicly; all others require internal access
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.portfolio.recipes: INFO
+    org.springframework.security: WARN
+    # Never log at DEBUG in production — secrets may leak
+    org.springframework.web: WARN

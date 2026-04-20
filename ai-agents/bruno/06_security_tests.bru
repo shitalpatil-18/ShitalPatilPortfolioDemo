@@ -1,0 +1,38 @@
+meta {
+  name: Security - Missing API Key Returns 401
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{base_url}}/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "session_id": "sec-test-1",
+    "message": "hello",
+    "preferences": ["vegan"]
+  }
+}
+
+tests {
+  test("Missing API key returns 401", function() {
+    expect(res.status).to.equal(401);
+  });
+
+  test("Error message present", function() {
+    expect(res.body).to.have.property("error");
+  });
+
+  test("Security headers present on rejected response", function() {
+    expect(res.headers["x-content-type-options"]).to.equal("nosniff");
+    expect(res.headers["x-frame-options"]).to.equal("DENY");
+  });
+}

@@ -1,0 +1,22 @@
+meta {
+  name: E2E Stream SSE
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{spring_url}}/api/chat/stream?sessionId={{session_id}}-stream&message=vegan spinach recipe&preferences=vegan
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Content-Type is text/event-stream", function() {
+    var ct = res.headers["content-type"] || "";
+    expect(ct).to.include("text/event-stream");
+  });
+}

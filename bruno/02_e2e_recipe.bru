@@ -1,0 +1,76 @@
+meta {
+  name: E2E Chat - Recipe Intent
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{spring_url}}/api/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "sessionId": "{{session_id}}",
+    "message": "I want a vegan recipe using spinach and chickpeas",
+    "preferences": ["vegan"]
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response has sessionId", function() {
+    expect(res.body.sessionId).to.equal(bru.getVar("session_id"));
+  });
+
+  test("Intent classified as recipe", function() {
+    expect(res.body.intent).to.equal("recipe");
+  });
+
+  test("Reply text is present", function() {
+    // Spring Boot maps agent 'response' → 'reply'
+    expect(res.body.reply).to.be.a("string");
+    expect(res.body.reply.length).to.be.greaterThan(0);
+  });
+
+  test("Recipes array is returned", function() {
+    expect(res.body.recipes).to.be.an("array");
+    expect(res.body.recipes.length).to.be.greaterThan(0);
+  });
+
+  test("Each recipe has name and ingredients", function() {
+    res.body.recipes.forEach(function(recipe) {
+      expect(recipe).to.have.property("name");
+      expect(recipe).to.have.property("ingredients");
+    });
+  });
+
+  test("Nutrition data is returned", function() {
+    // Spring Boot maps agent 'nutrition' → 'nutrition' (same key, camelCase object)
+    expect(res.body.nutrition).to.be.an("object");
+    expect(res.body.nutrition).to.have.property("calories");
+  });
+
+  test("Agent trace shows pipeline execution", function() {
+    expect(res.body.agentTrace).to.be.an("array");
+    expect(res.body.agentTrace.length).to.be.greaterThan(0);
+    // Supervisor must have run
+    var supervisorRan = res.body.agentTrace.some(function(t) {
+      return t.includes("SupervisorAgent");
+    });
+    expect(supervisorRan).to.be.true;
+  });
+
+  test("Security headers present on protected response", function() {
+    expect(res.headers["x-content-type-options"]).to.equal("nosniff");
+    expect(res.headers["x-frame-options"]).to.equal("DENY");
+  });
+}

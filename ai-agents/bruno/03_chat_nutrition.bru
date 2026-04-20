@@ -1,0 +1,49 @@
+meta {
+  name: Chat - Nutrition Intent
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-Internal-Api-Key: {{api_key}}
+}
+
+body:json {
+  {
+    "session_id": "{{session_id}}-nutrition",
+    "message": "What are the calories and protein in a chickpea curry?",
+    "preferences": ["vegan"]
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Intent is nutrition", function() {
+    expect(res.body.intent).to.equal("nutrition");
+  });
+
+  test("Nutrition object has calorie data", function() {
+    expect(res.body.nutrition).to.have.property("calories");
+    expect(res.body.nutrition.calories).to.be.a("number");
+  });
+
+  test("Nutrition object has macros", function() {
+    expect(res.body.nutrition).to.have.property("protein");
+    expect(res.body.nutrition).to.have.property("carbs");
+    expect(res.body.nutrition).to.have.property("fat");
+  });
+
+  test("Response text mentions calories", function() {
+    expect(res.body.response.toLowerCase()).to.include("kcal");
+  });
+}

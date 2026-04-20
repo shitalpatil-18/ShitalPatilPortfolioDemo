@@ -1,0 +1,53 @@
+meta {
+  name: Chat - Shopping List Intent
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-Internal-Api-Key: {{api_key}}
+}
+
+body:json {
+  {
+    "session_id": "{{session_id}}-shopping",
+    "message": "Generate a shopping list for vegan meals this week",
+    "preferences": ["vegan"]
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Intent is shopping_list", function() {
+    expect(res.body.intent).to.equal("shopping_list");
+  });
+
+  test("Shopping list is an array", function() {
+    expect(res.body.shopping_list).to.be.an("array");
+    expect(res.body.shopping_list.length).to.be.greaterThan(0);
+  });
+
+  test("Shopping items are strings", function() {
+    res.body.shopping_list.forEach(function(item) {
+      expect(item).to.be.a("string");
+    });
+  });
+
+  test("Items are categorised", function() {
+    var categories = ["Produce", "Grains", "Legumes", "Pantry", "Spices"];
+    var hasCategoryPrefix = res.body.shopping_list.some(function(item) {
+      return categories.some(function(cat) { return item.startsWith(cat + ":"); });
+    });
+    expect(hasCategoryPrefix).to.be.true;
+  });
+}

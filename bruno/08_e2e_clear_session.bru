@@ -1,0 +1,17 @@
+meta {
+  name: E2E Clear Session
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{spring_url}}/api/session/{{session_id}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status 204 No Content", function() {
+    expect(res.status).to.equal(204);
+  });
+}

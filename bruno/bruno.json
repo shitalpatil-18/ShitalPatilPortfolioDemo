@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Recipe Assistant — E2E Flow (Spring Boot → AI Agents)",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

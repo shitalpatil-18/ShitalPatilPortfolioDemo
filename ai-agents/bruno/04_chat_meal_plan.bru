@@ -1,0 +1,53 @@
+meta {
+  name: Chat - Meal Plan Intent
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base_url}}/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-Internal-Api-Key: {{api_key}}
+}
+
+body:json {
+  {
+    "session_id": "{{session_id}}-mealplan",
+    "message": "Create a 7-day vegan meal plan for me",
+    "preferences": ["vegan", "high-protein"]
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Intent is meal_plan", function() {
+    expect(res.body.intent).to.equal("meal_plan");
+  });
+
+  test("Meal plan has 7 days", function() {
+    var days = Object.keys(res.body.meal_plan);
+    expect(days.length).to.equal(7);
+  });
+
+  test("Each day has breakfast lunch dinner", function() {
+    var days = Object.keys(res.body.meal_plan);
+    days.forEach(function(day) {
+      expect(res.body.meal_plan[day]).to.have.property("breakfast");
+      expect(res.body.meal_plan[day]).to.have.property("lunch");
+      expect(res.body.meal_plan[day]).to.have.property("dinner");
+    });
+  });
+
+  test("Shopping list generated from meal plan", function() {
+    expect(res.body.shopping_list).to.be.an("array");
+    expect(res.body.shopping_list.length).to.be.greaterThan(0);
+  });
+}
