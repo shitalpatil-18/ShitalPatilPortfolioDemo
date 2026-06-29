@@ -170,9 +170,68 @@ open "$SWA_URL"
 
 ```bash
 azd deploy              # redeploy all services
-azd deploy frontend     # single service
 azd deploy backend
 azd deploy ai-agents
+```
+
+> **Note:** `azd deploy frontend` requires Docker to be running (azd checks container tools even for non-container services).
+> Use the frontend-only workflow below instead — it's faster and has no Docker dependency.
+
+---
+
+### Frontend-only deploy (recommended for UI changes)
+
+This approach uses the Azure Static Web Apps CLI directly — no Docker, no `azd provision` check.
+
+#### Step 1 — One-time: find and save your resource details
+
+```bash
+# Ensure you are on the correct Azure subscription
+az account set --subscription <your-subscription-id>
+
+# List subscriptions if you are unsure which one
+az account list --query "[].{name:name, id:id}" -o table
+
+# Find your resource group and Static Web App name
+az staticwebapp list \
+  --query "[].{name:name, resourceGroup:resourceGroup, url:defaultHostname}" \
+  -o table
+
+# Save them into the azd environment (run once — values persist in .azure/)
+azd env set AZURE_SUBSCRIPTION_ID <subscription-id>
+azd env set AZURE_RESOURCE_GROUP  <resource-group-name>
+azd env set AZURE_SWA_NAME        <swa-name-from-table-above>
+```
+
+#### Step 2 — Deploy frontend
+
+```bash
+# Read saved values
+RG=$(azd env get-values | grep AZURE_RESOURCE_GROUP | cut -d= -f2 | tr -d '"')
+SWA=$(azd env get-values | grep AZURE_SWA_NAME      | cut -d= -f2 | tr -d '"')
+
+# Get deployment token (never hardcode this — fetch it fresh each time)
+SWA_TOKEN=$(az staticwebapp secrets list \
+  --name "$SWA" \
+  --resource-group "$RG" \
+  --query "properties.apiKey" -o tsv)
+
+# Build and deploy
+cd frontend-ng
+npx ng build --configuration production
+swa deploy ./dist/frontend-ng/browser \
+  --deployment-token "$SWA_TOKEN" \
+  --env production
+cd ..
+```
+
+Verify the deploy:
+```bash
+SWA_URL=$(az staticwebapp show \
+  --name "$SWA" --resource-group "$RG" \
+  --query defaultHostname -o tsv)
+echo "Live at: https://$SWA_URL"
+open "https://$SWA_URL"
 ```
 
 ---
