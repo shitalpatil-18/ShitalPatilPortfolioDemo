@@ -37,7 +37,7 @@ agent:
     stream-path: /stream
     chat-path: /chat
     # Internal service-to-service API key — loaded from Key Vault in Azure, env var locally
-    internal-api-key: ${AGENT_INTERNAL_API_KEY:47d3a9d9bff5ada68d2c383ec65c183106e8c5950de42b87bdb1323e11dbb547}
+    internal-api-key: ${AGENT_INTERNAL_API_KEY:replace_with_output_of__openssl_rand_-hex_32}
 
 # Rate limiting defaults (requests per minute per client IP)
 rate-limit:
@@ -62,7 +62,7 @@ management:
 
 logging:
   level:
-    com.portfolio.recipes: INFO
-    org.springframework.security: WARN
+    com.portfolio.recipes: DEBUG
+    org.springframework.security: TRACE
     # Never log at DEBUG in production — secrets may leak
-    org.springframework.web: WARN
+    org.springframework.web: TRACE

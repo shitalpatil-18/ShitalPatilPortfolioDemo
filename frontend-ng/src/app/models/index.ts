@@ -1,5 +1,6 @@
 export interface Recipe {
   name: string;
+  time?: number | string;   // backend field from recipe_agent.py
   prepTime?: string;
   cookTime?: string;
   totalTime?: string;

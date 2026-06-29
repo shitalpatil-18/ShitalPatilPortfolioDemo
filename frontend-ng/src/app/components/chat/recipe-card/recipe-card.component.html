@@ -1,7 +1,7 @@
 <div class="recipe-card">
   <h4>{{ recipe().name }}</h4>
   <div class="recipe-meta">
-    <span>⏱ {{ recipe().totalTime || recipe().cookTime || '?' }} min</span>
+    <span>⏱ {{ getRecipeTimeLabel(recipe()) }} min</span>
     <span>🍽 {{ recipe().servings ?? '?' }} servings</span>
     @if (recipe().calories) {
       <span>🔥 {{ recipe().calories }} kcal</span>

@@ -22,7 +22,14 @@ trap cleanup EXIT INT TERM
 # 1 — AI Agents (port 8000)
 echo "Starting AI Agents on port 8000..."
 cd "$ROOT/ai-agents"
-uvicorn main:app --reload --port 8000 &
+if [[ ! -d ".venv" ]]; then
+  echo "Creating Python virtual environment..."
+  python3 -m venv .venv
+fi
+source .venv/bin/activate
+echo "Installing/updating Python dependencies..."
+pip install -q -r requirements.txt
+.venv/bin/uvicorn main:app --reload --port 8000 &
 AGENTS_PID=$!
 
 # Wait for agents to be ready before starting backend
